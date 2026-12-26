@@ -268,6 +268,15 @@ type
     dedPreco5: TcxDBTextEdit;
     cdsDadosPRECOVENDA4: TFloatField;
     cdsDadosPRECOVENDA5: TFloatField;
+    cdsDadosCST_IBSCBS: TStringField;
+    cdsDadosCCLASSTRIB: TStringField;
+    cdsDadosCATIVSN: TStringField;
+    lbCSTIBSCBS: TLabel;
+    lbClassTrib: TLabel;
+    lbCAtivSN: TLabel;
+    dedCSTIBSCBS: TcxDBTextEdit;
+    dedClassTrib: TcxDBTextEdit;
+    cmbCAtivSN: TcxDBComboBox;
     cxGrid1DBTableView1PRECOVENDA4: TcxGridDBColumn;
     cxGrid1DBTableView1PRECOVENDA5: TcxGridDBColumn;
     cxGrid1DBTableView1NCM: TcxGridDBColumn;
@@ -306,6 +315,7 @@ type
     procedure dxBarButton14Click(Sender: TObject);
     procedure dxBarButton15Click(Sender: TObject);
     procedure Label33Click(Sender: TObject);
+    procedure lbClassTribClick(Sender: TObject);
     procedure ckAjustarClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
@@ -328,7 +338,8 @@ var
 implementation
 
 uses principal, data_log, unidades, grupos, servicos, marcas, modelos,
-  centros, data_etiquetas, funcoes, individuais, reajuste, tributario, ncm;
+  centros, data_etiquetas, funcoes, individuais, reajuste, tributario, ncm,
+  classtrib;
 
 {$R *.dfm}
 
@@ -912,6 +923,9 @@ begin
      fieldByName('TRIBUTOS').AsFloat := 0;
      fieldByName('PRECOVENDA4').AsFloat := 0;
      fieldByName('PRECOVENDA5').AsFloat := 0;
+     fieldByName('CST_IBSCBS').AsString := '000';
+     fieldByName('CCLASSTRIB').AsString := '000001';
+     fieldByName('CATIVSN').AsString := '01';
    end;
 
 end;
@@ -1152,6 +1166,32 @@ begin
     end
   end
 
+end;
+
+procedure TformProdutos.lbClassTribClick(Sender: TObject);
+begin
+  inherited;
+  try
+    formClassTrib := TformClassTrib.Create(Self);
+    formClassTrib.AutoLoad := True;
+    formClassTrib.Transferir := True;
+    formClassTrib.MultiSelect := False;
+    formClassTrib.Tag := formPrincipal.actClassTrib.Tag;
+    if formClassTrib.ShowModal = mrOk then
+     if formClassTrib.cdsDados.Active then
+      begin
+        Liberar;
+        cdsDados.FieldByName('CCLASSTRIB').AsString :=
+          Trim(formClassTrib.cdsDados.FieldByName('CCLASSTRIB').AsString);
+        cdsDados.FieldByName('CST_IBSCBS').AsString :=
+          Trim(formClassTrib.cdsDados.FieldByName('CST').AsString);
+      end;
+  finally
+    try
+      formClassTrib.Release;
+    except
+    end;
+  end;
 end;
 
 procedure TformProdutos.Label33Click(Sender: TObject);

@@ -1413,6 +1413,11 @@ object formPrincipal: TformPrincipal
       Caption = 'NCM'
       OnExecute = actNCMExecute
     end
+    object actClassTrib: TAction
+      Tag = 9924
+      Caption = 'ClassTrib (IBS/CBS)'
+      OnExecute = actClassTribExecute
+    end
     object actRelEstoque: TAction
       Tag = 10024
       Caption = 'Estoque Completo'
@@ -1701,6 +1706,10 @@ object formPrincipal: TformPrincipal
         item
           Visible = True
           ItemName = 'dxBarButton93'
+        end
+        item
+          Visible = True
+          ItemName = 'dxBarButton101'
         end
         item
           BeginGroup = True
@@ -2538,6 +2547,10 @@ object formPrincipal: TformPrincipal
     end
     object dxBarButton93: TdxBarButton
       Action = actNCM
+      Category = 0
+    end
+    object dxBarButton101: TdxBarButton
+      Action = actClassTrib
       Category = 0
     end
     object dxBarSubItem21: TdxBarSubItem

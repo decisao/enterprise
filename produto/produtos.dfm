@@ -424,6 +424,38 @@ inherited formProdutos: TformProdutos
               Caption = 'Tributos (%)'
               FocusControl = dedTributos
             end
+            object lbCSTIBSCBS: TLabel
+              Left = 8
+              Top = 248
+              Width = 76
+              Height = 13
+              Caption = 'CST IBS/CBS'
+              FocusControl = dedCSTIBSCBS
+            end
+            object lbClassTrib: TLabel
+              Left = 96
+              Top = 248
+              Width = 60
+              Height = 13
+              Cursor = crHandPoint
+              Caption = 'cClassTrib'
+              FocusControl = dedClassTrib
+              Font.Charset = ANSI_CHARSET
+              Font.Color = clMaroon
+              Font.Height = -11
+              Font.Name = 'Verdana'
+              Font.Style = [fsUnderline]
+              ParentFont = False
+              OnClick = lbClassTribClick
+            end
+            object lbCAtivSN: TLabel
+              Left = 214
+              Top = 248
+              Width = 49
+              Height = 13
+              Caption = 'Ativ. SN'
+              FocusControl = cmbCAtivSN
+            end
             object dedICMS: TcxDBTextEdit
               Left = 7
               Top = 103
@@ -742,6 +774,44 @@ inherited formProdutos: TformProdutos
               DataBinding.DataSource = dsrDados
               Properties.CharCase = ecUpperCase
               TabOrder = 18
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 98
+            end
+            object dedCSTIBSCBS: TcxDBTextEdit
+              Left = 7
+              Top = 263
+              DataBinding.DataField = 'CST_IBSCBS'
+              DataBinding.DataSource = dsrDados
+              Properties.MaxLength = 3
+              TabOrder = 19
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 80
+            end
+            object dedClassTrib: TcxDBTextEdit
+              Left = 95
+              Top = 263
+              DataBinding.DataField = 'CCLASSTRIB'
+              DataBinding.DataSource = dsrDados
+              Properties.MaxLength = 6
+              TabOrder = 20
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 110
+            end
+            object cmbCAtivSN: TcxDBComboBox
+              Left = 213
+              Top = 263
+              DataBinding.DataField = 'CATIVSN'
+              DataBinding.DataSource = dsrDados
+              Properties.Items.Strings = (
+                '01'
+                '02'
+                '03'
+                '04'
+                '90')
+              TabOrder = 21
               OnEnter = edtPesquisar2Enter
               OnExit = edtPesquisar2Exit
               Width = 98
@@ -2087,6 +2157,24 @@ inherited formProdutos: TformProdutos
     object cdsDadosPRECOVENDA5: TFloatField
       FieldName = 'PRECOVENDA5'
       DisplayFormat = '#,##0.00'
+    end
+    object cdsDadosCST_IBSCBS: TStringField
+      DisplayLabel = 'CST IBS/CBS'
+      FieldName = 'CST_IBSCBS'
+      FixedChar = True
+      Size = 3
+    end
+    object cdsDadosCCLASSTRIB: TStringField
+      DisplayLabel = 'cClassTrib'
+      FieldName = 'CCLASSTRIB'
+      FixedChar = True
+      Size = 6
+    end
+    object cdsDadosCATIVSN: TStringField
+      DisplayLabel = 'Ativ. SN'
+      FieldName = 'CATIVSN'
+      FixedChar = True
+      Size = 2
     end
   end
   inherited dsrDados: TDataSource

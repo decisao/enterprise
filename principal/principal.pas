@@ -325,6 +325,8 @@ type
     dxBarButton92: TdxBarButton;
     actNCM: TAction;
     dxBarButton93: TdxBarButton;
+    actClassTrib: TAction;
+    dxBarButton101: TdxBarButton;
     actRelEstoque: TAction;
     dxBarSubItem21: TdxBarSubItem;
     dxBarButton94: TdxBarButton;
@@ -431,6 +433,7 @@ type
     procedure actNFPExecute(Sender: TObject);
     procedure tmrProntoTimer(Sender: TObject);
     procedure actNCMExecute(Sender: TObject);
+    procedure actClassTribExecute(Sender: TObject);
     procedure actSuporteExecute(Sender: TObject);
     procedure actRelEstoqueExecute(Sender: TObject);
     procedure actRelEstoqueDataExecute(Sender: TObject);
@@ -517,7 +520,7 @@ uses login, logradouros, pessoas,
   sequencias, DOSPrint, contapagaestorno,
   contarecebidaestorno, senha, transferencias,
   funcoes, lancontabil, produtos_abc, rep_procurvagrupo, regua, layprintmov,
-  ativacoes, ncm, rel_estoque, rel_estoquedata, rel_estoqueminimo, prosoft,
+  ativacoes, ncm, classtrib, rel_estoque, rel_estoquedata, rel_estoqueminimo, prosoft,
   estados, cidades, bairros, status, oslocaliza, update, rel_estoquereposicao;
 
 {$R *.dfm}
@@ -1742,6 +1745,22 @@ begin
       try
         UserOut;
         formNCM.Release;
+      except
+      end
+    end
+end;
+
+procedure TformPrincipal.actClassTribExecute(Sender: TObject);
+begin
+  if UserIn(Sender as TAction) then
+    try
+      formClassTrib := TformClassTrib.Create(Self);
+      formClassTrib.Tag := TAction(Sender).Tag;
+      formClassTrib.ShowModal;
+    finally
+      try
+        UserOut;
+        formClassTrib.Release;
       except
       end
     end

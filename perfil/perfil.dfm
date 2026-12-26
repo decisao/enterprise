@@ -708,6 +708,166 @@ inherited formPerfil: TformPerfil
               Width = 241
             end
           end
+          object cxTabSheet7: TcxTabSheet
+            Caption = 'Reforma Trib.'
+            ImageIndex = 6
+            object Label28: TLabel
+              Left = 8
+              Top = 8
+              Width = 232
+              Height = 13
+              Caption = 'CRT (1=SN, 2=SN Exc., 3=Normal, 4=MEI)'
+              FocusControl = dedCRT
+            end
+            object Label29: TLabel
+              Left = 264
+              Top = 8
+              Width = 239
+              Height = 13
+              Caption = 'Regime IBS/CBS (vazio=Padr'#227'o, 1=SN Reg.)'
+              FocusControl = dedTpRegimeIBSCBS
+            end
+            object Label30: TLabel
+              Left = 8
+              Top = 56
+              Width = 123
+              Height = 13
+              Caption = 'Al'#237'q. IBS Simples (%)'
+              FocusControl = dedAliqIBSSN
+            end
+            object Label31: TLabel
+              Left = 168
+              Top = 56
+              Width = 127
+              Height = 13
+              Caption = 'Al'#237'q. CBS Simples (%)'
+              FocusControl = dedAliqCBSSN
+            end
+            object Label32: TLabel
+              Left = 8
+              Top = 104
+              Width = 97
+              Height = 13
+              Caption = 'Al'#237'q. IBS UF (%)'
+              FocusControl = dedAliqIBSUF
+            end
+            object Label33: TLabel
+              Left = 168
+              Top = 104
+              Width = 106
+              Height = 13
+              Caption = 'Al'#237'q. IBS Mun. (%)'
+              FocusControl = dedAliqIBSMun
+            end
+            object Label34: TLabel
+              Left = 328
+              Top = 104
+              Width = 124
+              Height = 13
+              Caption = 'Al'#237'q. CBS Regular (%)'
+              FocusControl = dedAliqCBS
+            end
+            object Label35: TLabel
+              Left = 8
+              Top = 152
+              Width = 213
+              Height = 13
+              Caption = 'Ativ. SN Padr'#227'o (01, 02, 03, 04, 90)'
+              FocusControl = dedCAtivSNPadrao
+            end
+            object dedCRT: TcxDBTextEdit
+              Left = 7
+              Top = 23
+              DataBinding.DataField = 'CRT'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 0
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedTpRegimeIBSCBS: TcxDBTextEdit
+              Left = 263
+              Top = 23
+              DataBinding.DataField = 'TP_REGIME_IBSCBS'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 1
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedAliqIBSSN: TcxDBTextEdit
+              Left = 7
+              Top = 71
+              DataBinding.DataField = 'ALIQ_IBS_SN'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 2
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedAliqCBSSN: TcxDBTextEdit
+              Left = 167
+              Top = 71
+              DataBinding.DataField = 'ALIQ_CBS_SN'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 3
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedAliqIBSUF: TcxDBTextEdit
+              Left = 7
+              Top = 119
+              DataBinding.DataField = 'ALIQ_IBSUF'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 4
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedAliqIBSMun: TcxDBTextEdit
+              Left = 167
+              Top = 119
+              DataBinding.DataField = 'ALIQ_IBSMUN'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 5
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedAliqCBS: TcxDBTextEdit
+              Left = 327
+              Top = 119
+              DataBinding.DataField = 'ALIQ_CBS'
+              DataBinding.DataSource = dsrDados
+              TabOrder = 6
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object dedCAtivSNPadrao: TcxDBTextEdit
+              Left = 7
+              Top = 167
+              DataBinding.DataField = 'CATIV_SN_PADRAO'
+              DataBinding.DataSource = dsrDados
+              Properties.MaxLength = 2
+              TabOrder = 7
+              OnEnter = edtPesquisar2Enter
+              OnExit = edtPesquisar2Exit
+              Width = 121
+            end
+            object chkUsarReformaTrib: TcxDBCheckBox
+              Left = 8
+              Top = 208
+              Caption = 'Ativar Reforma Tribut'#225'ria (IBS/CBS) na emiss'#227'o de NF-e'
+              DataBinding.DataField = 'USAR_REFORMA_TRIB'
+              DataBinding.DataSource = dsrDados
+              Properties.ValueChecked = 'S'
+              Properties.ValueUnchecked = 'N'
+              TabOrder = 8
+              Width = 360
+            end
+          end
         end
       end
     end
@@ -769,8 +929,11 @@ inherited formPerfil: TformPerfil
       'CAO AS HISTORICOVENDA, SI.MENSAGEM_OS, SI.MENSAGEM_VENDA, SI.SEN' +
       'HA_CLIENTES, SI.SENHA_PRODUTOS, SI.SENHA_OS, SI.SENHA_FECHAMENTO' +
       ', SI.SENHA_BAIXA, SI.VERIFICA_LIMITE, SI.COPIAS_OS, SI.COPIAS_OS' +
-      '2, SI.COPIAS_RECIBO, SI.PRECO_CLIENTE FROM SISCONFIG SI JOIN CLI' +
-      'ENTES C1 ON (C1.CODIGO = SI.CODCLIENTE) LEFT JOIN CLIENTES C2 ON' +
+      '2, SI.COPIAS_RECIBO, SI.PRECO_CLIENTE, SI.CRT, SI.TP_REGIME_IBSC' +
+      'BS, SI.ALIQ_IBS_SN, SI.ALIQ_CBS_SN, SI.ALIQ_IBSUF, SI.ALIQ_IBSMU' +
+      'N, SI.ALIQ_CBS, SI.CATIV_SN_PADRAO, SI.USAR_REFORMA_TRIB FROM SI' +
+      'SCONFIG SI JOIN CLIENTES C1 ON (C1.CODIGO = SI.CODCLIENTE) LEFT ' +
+      'JOIN CLIENTES C2 ON' +
       ' (C2.CODIGO = SI.CODCLIENTE_PADRAO) LEFT JOIN HISTORICOPAG HC ON' +
       ' (HC.CODIGO = SI.CODHISTORICO_COMPRA) LEFT JOIN HISTORICOPAG HV ' +
       'ON (HV.CODIGO = SI.CODHISTORICO_VENDA)'
@@ -963,6 +1126,42 @@ inherited formPerfil: TformPerfil
     object cdsDadosPRECO_CLIENTE: TStringField
       FieldName = 'PRECO_CLIENTE'
       Required = True
+      FixedChar = True
+      Size = 1
+    end
+    object cdsDadosCRT: TSmallintField
+      FieldName = 'CRT'
+    end
+    object cdsDadosTP_REGIME_IBSCBS: TSmallintField
+      FieldName = 'TP_REGIME_IBSCBS'
+    end
+    object cdsDadosALIQ_IBS_SN: TFloatField
+      FieldName = 'ALIQ_IBS_SN'
+      DisplayFormat = '##0.0000'
+    end
+    object cdsDadosALIQ_CBS_SN: TFloatField
+      FieldName = 'ALIQ_CBS_SN'
+      DisplayFormat = '##0.0000'
+    end
+    object cdsDadosALIQ_IBSUF: TFloatField
+      FieldName = 'ALIQ_IBSUF'
+      DisplayFormat = '##0.0000'
+    end
+    object cdsDadosALIQ_IBSMUN: TFloatField
+      FieldName = 'ALIQ_IBSMUN'
+      DisplayFormat = '##0.0000'
+    end
+    object cdsDadosALIQ_CBS: TFloatField
+      FieldName = 'ALIQ_CBS'
+      DisplayFormat = '##0.0000'
+    end
+    object cdsDadosCATIV_SN_PADRAO: TStringField
+      FieldName = 'CATIV_SN_PADRAO'
+      FixedChar = True
+      Size = 2
+    end
+    object cdsDadosUSAR_REFORMA_TRIB: TStringField
+      FieldName = 'USAR_REFORMA_TRIB'
       FixedChar = True
       Size = 1
     end

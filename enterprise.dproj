@@ -278,6 +278,10 @@
 			<DCCReference Include="ncm\ncm.pas">
 				<Form>formNCM</Form>
 			</DCCReference>
+			<DCCReference Include="classtrib\classtrib.pas">
+				<Form>formClassTrib</Form>
+			</DCCReference>
+			<DCCReference Include="nfe\NFe_ReformaTrib.pas"/>
 			<DCCReference Include="nfe\NFe_gerar.pas">
 				<Form>formNFeGerar</Form>
 			</DCCReference>

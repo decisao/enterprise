@@ -521,6 +521,37 @@ object ServerModule: TServerModule
       FixedChar = True
       Size = 60
     end
+    object qcPerfilCRT: TSmallintField
+      FieldName = 'CRT'
+    end
+    object qcPerfilTP_REGIME_IBSCBS: TSmallintField
+      FieldName = 'TP_REGIME_IBSCBS'
+    end
+    object qcPerfilALIQ_IBS_SN: TFloatField
+      FieldName = 'ALIQ_IBS_SN'
+    end
+    object qcPerfilALIQ_CBS_SN: TFloatField
+      FieldName = 'ALIQ_CBS_SN'
+    end
+    object qcPerfilALIQ_IBSUF: TFloatField
+      FieldName = 'ALIQ_IBSUF'
+    end
+    object qcPerfilALIQ_IBSMUN: TFloatField
+      FieldName = 'ALIQ_IBSMUN'
+    end
+    object qcPerfilALIQ_CBS: TFloatField
+      FieldName = 'ALIQ_CBS'
+    end
+    object qcPerfilCATIV_SN_PADRAO: TStringField
+      FieldName = 'CATIV_SN_PADRAO'
+      FixedChar = True
+      Size = 2
+    end
+    object qcPerfilUSAR_REFORMA_TRIB: TStringField
+      FieldName = 'USAR_REFORMA_TRIB'
+      FixedChar = True
+      Size = 1
+    end
   end
   object pcPerfil: TDataSetProvider
     DataSet = qcPerfil
@@ -2998,6 +3029,21 @@ object ServerModule: TServerModule
     object qyProdutosPRECOVENDA5: TFloatField
       FieldName = 'PRECOVENDA5'
     end
+    object qyProdutosCST_IBSCBS: TStringField
+      FieldName = 'CST_IBSCBS'
+      FixedChar = True
+      Size = 3
+    end
+    object qyProdutosCCLASSTRIB: TStringField
+      FieldName = 'CCLASSTRIB'
+      FixedChar = True
+      Size = 6
+    end
+    object qyProdutosCATIVSN: TStringField
+      FieldName = 'CATIVSN'
+      FixedChar = True
+      Size = 2
+    end
   end
   object pvProdutos: TDataSetProvider
     DataSet = qyProdutos
@@ -3370,6 +3416,21 @@ object ServerModule: TServerModule
       FieldName = 'IPI'
       FixedChar = True
       Size = 1
+    end
+    object qyNatuoperCST_IBSCBS: TStringField
+      FieldName = 'CST_IBSCBS'
+      FixedChar = True
+      Size = 3
+    end
+    object qyNatuoperCCLASSTRIB: TStringField
+      FieldName = 'CCLASSTRIB'
+      FixedChar = True
+      Size = 6
+    end
+    object qyNatuoperCATIVSN: TStringField
+      FieldName = 'CATIVSN'
+      FixedChar = True
+      Size = 2
     end
   end
   object pvNatuoper: TDataSetProvider
@@ -4009,7 +4070,10 @@ object ServerModule: TServerModule
       'LIENTES, '#13#10'  SI.SENHA_PRODUTOS, '#13#10'  SI.SENHA_OS, '#13#10'  SI.SENHA_FE' +
       'CHAMENTO, '#13#10'  SI.SENHA_BAIXA, '#13#10'  SI.VERIFICA_LIMITE, '#13#10'  SI.COP' +
       'IAS_OS, '#13#10'  SI.COPIAS_OS2, '#13#10'  SI.COPIAS_RECIBO, '#13#10'  SI.PRECO_CL' +
-      'IENTE '#13#10'FROM '#13#10'  SISCONFIG SI '#13#10'  JOIN CLIENTES C1 ON '#13#10'    (C1.' +
+      'IENTE, '#13#10'  SI.CRT, '#13#10'  SI.TP_REGIME_IBSCBS, '#13#10'  SI.ALIQ_IBS_SN, ' +
+      #13#10'  SI.ALIQ_CBS_SN, '#13#10'  SI.ALIQ_IBSUF, '#13#10'  SI.ALIQ_IBSMUN, '#13#10'  S' +
+      'I.ALIQ_CBS, '#13#10'  SI.CATIV_SN_PADRAO, '#13#10'  SI.USAR_REFORMA_TRIB '#13#10'F' +
+      'ROM '#13#10'  SISCONFIG SI '#13#10'  JOIN CLIENTES C1 ON '#13#10'    (C1.' +
       'CODIGO = SI.CODCLIENTE) '#13#10'  LEFT JOIN CLIENTES C2 ON '#13#10'    (C2.C' +
       'ODIGO = SI.CODCLIENTE_PADRAO) '#13#10'  LEFT JOIN HISTORICOPAG HC ON '#13 +
       #10'    (HC.CODIGO = SI.CODHISTORICO_COMPRA) '#13#10'  LEFT JOIN HISTORIC' +
@@ -4183,6 +4247,37 @@ object ServerModule: TServerModule
     end
     object pyPerfilPRECO_CLIENTE: TStringField
       FieldName = 'PRECO_CLIENTE'
+      FixedChar = True
+      Size = 1
+    end
+    object pyPerfilCRT: TSmallintField
+      FieldName = 'CRT'
+    end
+    object pyPerfilTP_REGIME_IBSCBS: TSmallintField
+      FieldName = 'TP_REGIME_IBSCBS'
+    end
+    object pyPerfilALIQ_IBS_SN: TFloatField
+      FieldName = 'ALIQ_IBS_SN'
+    end
+    object pyPerfilALIQ_CBS_SN: TFloatField
+      FieldName = 'ALIQ_CBS_SN'
+    end
+    object pyPerfilALIQ_IBSUF: TFloatField
+      FieldName = 'ALIQ_IBSUF'
+    end
+    object pyPerfilALIQ_IBSMUN: TFloatField
+      FieldName = 'ALIQ_IBSMUN'
+    end
+    object pyPerfilALIQ_CBS: TFloatField
+      FieldName = 'ALIQ_CBS'
+    end
+    object pyPerfilCATIV_SN_PADRAO: TStringField
+      FieldName = 'CATIV_SN_PADRAO'
+      FixedChar = True
+      Size = 2
+    end
+    object pyPerfilUSAR_REFORMA_TRIB: TStringField
+      FieldName = 'USAR_REFORMA_TRIB'
       FixedChar = True
       Size = 1
     end
@@ -8645,5 +8740,142 @@ object ServerModule: TServerModule
     object qrAuditoriaDATA: TSQLTimeStampField
       FieldName = 'DATA'
     end
+  end
+  object qyClassTrib: TSQLDataSet
+    SchemaName = 'REMOTO'
+    CommandText = 'SELECT '#13#10'  '#39'N'#39' AS SEL, '#13#10'  CT.* '#13#10'FROM '#13#10'  CLASSTRIB CT'
+    DbxCommandType = 'Dbx.SQL'
+    MaxBlobSize = -1
+    Params = <>
+    SQLConnection = formServidor.SQLConnection
+    Left = 752
+    Top = 760
+    object qyClassTribSEL: TStringField
+      FieldName = 'SEL'
+      ProviderFlags = []
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribCCLASSTRIB: TStringField
+      FieldName = 'CCLASSTRIB'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+      Required = True
+      FixedChar = True
+      Size = 6
+    end
+    object qyClassTribCST: TStringField
+      FieldName = 'CST'
+      Required = True
+      FixedChar = True
+      Size = 3
+    end
+    object qyClassTribDESCRICAO: TStringField
+      FieldName = 'DESCRICAO'
+      Required = True
+      Size = 254
+    end
+    object qyClassTribRED_IBS: TFloatField
+      FieldName = 'RED_IBS'
+    end
+    object qyClassTribRED_CBS: TFloatField
+      FieldName = 'RED_CBS'
+    end
+    object qyClassTribIND_GIBSCBS: TStringField
+      FieldName = 'IND_GIBSCBS'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribIND_GRED: TStringField
+      FieldName = 'IND_GRED'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribIND_GDIF: TStringField
+      FieldName = 'IND_GDIF'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribIND_GTRIBREGULAR: TStringField
+      FieldName = 'IND_GTRIBREGULAR'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribIND_GCREDPRES: TStringField
+      FieldName = 'IND_GCREDPRES'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribIND_MONO: TStringField
+      FieldName = 'IND_MONO'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribIND_NFE: TStringField
+      FieldName = 'IND_NFE'
+      FixedChar = True
+      Size = 1
+    end
+    object qyClassTribTP_RBSN: TStringField
+      FieldName = 'TP_RBSN'
+      FixedChar = True
+      Size = 20
+    end
+    object qyClassTribDINI_VIG: TDateField
+      FieldName = 'DINI_VIG'
+    end
+    object qyClassTribDFIM_VIG: TDateField
+      FieldName = 'DFIM_VIG'
+    end
+    object qyClassTribATIVO: TStringField
+      FieldName = 'ATIVO'
+      FixedChar = True
+      Size = 1
+    end
+  end
+  object pvClassTrib: TDataSetProvider
+    DataSet = qyClassTrib
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereKeyOnly
+    Left = 752
+    Top = 808
+  end
+  object qmTributarioReforma: TSQLDataSet
+    CommandText = 'SITTRIBU_REFORMA'
+    CommandType = ctStoredProc
+    DbxCommandType = 'Dbx.StoredProcedure'
+    MaxBlobSize = -1
+    Params = <
+      item
+        DataType = ftInteger
+        Precision = 4
+        Name = 'CODPRODUTO'
+        ParamType = ptInput
+      end
+      item
+        DataType = ftFixedChar
+        Precision = 3
+        Name = 'CST_IBSCBS'
+        ParamType = ptInput
+      end
+      item
+        DataType = ftFixedChar
+        Precision = 6
+        Name = 'CCLASSTRIB'
+        ParamType = ptInput
+      end
+      item
+        DataType = ftFixedChar
+        Precision = 2
+        Name = 'CATIVSN'
+        ParamType = ptInput
+      end>
+    SQLConnection = formServidor.SQLConnection
+    Left = 536
+    Top = 984
+  end
+  object pmTributarioReforma: TDataSetProvider
+    DataSet = qmTributarioReforma
+    Left = 536
+    Top = 1032
   end
 end

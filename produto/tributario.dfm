@@ -3,8 +3,8 @@ object formTributario: TformTributario
   Top = 281
   BorderStyle = bsDialog
   Caption = 'Tribut'#225'rio'
-  ClientHeight = 167
-  ClientWidth = 246
+  ClientHeight = 315
+  ClientWidth = 310
   Color = clBtnFace
   Font.Charset = ANSI_CHARSET
   Font.Color = clWindowText
@@ -22,16 +22,16 @@ object formTributario: TformTributario
   object Panel1: TPanel
     Left = 0
     Top = 0
-    Width = 246
-    Height = 167
+    Width = 310
+    Height = 315
     Align = alClient
     BevelOuter = bvNone
     Caption = 'Panel1'
     TabOrder = 0
     object Bevel1: TBevel
       Left = 0
-      Top = 124
-      Width = 246
+      Top = 272
+      Width = 310
       Height = 2
       Align = alBottom
       Shape = bsBottomLine
@@ -41,41 +41,49 @@ object formTributario: TformTributario
     object pnlDados: TPanel
       Left = 0
       Top = 0
-      Width = 246
-      Height = 124
+      Width = 310
+      Height = 272
       Align = alClient
       BevelOuter = bvNone
       Color = clWhite
       ParentBackground = False
       TabOrder = 0
+      object chkAtualizarICMS: TcxCheckBox
+        Left = 20
+        Top = 8
+        Caption = 'Atualizar ICMS / Sit. Tribut'#225'ria'
+        State = cbsChecked
+        TabOrder = 2
+        Width = 240
+      end
       object Label1: TLabel
         Left = 24
-        Top = 13
+        Top = 34
         Width = 108
         Height = 13
         Caption = 'Situa'#231#227'o Tribut'#225'ria'
       end
       object Label2: TLabel
-        Left = 24
-        Top = 69
+        Left = 152
+        Top = 34
         Width = 97
         Height = 13
         Caption = 'ICMS Venda (%)'
         FocusControl = edtICMS
       end
       object edtICMS: TcxCurrencyEdit
-        Left = 23
-        Top = 84
+        Left = 151
+        Top = 50
         Properties.DecimalPlaces = 4
         Properties.DisplayFormat = ',0.0000;(,0.0000)'
-        TabOrder = 0
+        TabOrder = 1
         OnEnter = edtSenhaEnter
         OnExit = edtSenhaExit
         Width = 121
       end
       object edtSitTribu: TcxComboBox
         Left = 23
-        Top = 28
+        Top = 50
         Properties.Items.Strings = (
           '000'
           '010'
@@ -110,14 +118,86 @@ object formTributario: TformTributario
           '260'
           '270'
           '290')
-        TabOrder = 1
-        Width = 66
+        TabOrder = 0
+        Width = 98
+      end
+      object chkAtualizarReforma: TcxCheckBox
+        Left = 20
+        Top = 94
+        Caption = 'Atualizar Reforma Tribut'#225'ria (IBS/CBS)'
+        TabOrder = 3
+        Width = 260
+      end
+      object lbCSTIBSCBS: TLabel
+        Left = 24
+        Top = 122
+        Width = 76
+        Height = 13
+        Caption = 'CST IBS/CBS'
+        FocusControl = edtCSTIBSCBS
+      end
+      object lbClassTrib: TLabel
+        Left = 152
+        Top = 122
+        Width = 60
+        Height = 13
+        Cursor = crHandPoint
+        Caption = 'cClassTrib'
+        FocusControl = edtClassTrib
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clMaroon
+        Font.Height = -11
+        Font.Name = 'Verdana'
+        Font.Style = [fsUnderline]
+        ParentFont = False
+        OnClick = lbClassTribClick
+      end
+      object lbCAtivSN: TLabel
+        Left = 24
+        Top = 176
+        Width = 148
+        Height = 13
+        Caption = 'Ativ. SN (01/02/03/04/90)'
+        FocusControl = edtCAtivSN
+      end
+      object edtCSTIBSCBS: TcxTextEdit
+        Left = 23
+        Top = 138
+        Properties.MaxLength = 3
+        TabOrder = 4
+        Text = '000'
+        OnEnter = edtSenhaEnter
+        OnExit = edtSenhaExit
+        Width = 98
+      end
+      object edtClassTrib: TcxTextEdit
+        Left = 151
+        Top = 138
+        Properties.MaxLength = 6
+        TabOrder = 5
+        Text = '000001'
+        OnEnter = edtSenhaEnter
+        OnExit = edtSenhaExit
+        Width = 121
+      end
+      object edtCAtivSN: TcxComboBox
+        Left = 23
+        Top = 192
+        Properties.Items.Strings = (
+          '01'
+          '02'
+          '03'
+          '04'
+          '90')
+        TabOrder = 6
+        Text = '01'
+        Width = 98
       end
     end
     object pnlBotoes: TPanel
       Left = 0
-      Top = 126
-      Width = 246
+      Top = 274
+      Width = 310
       Height = 41
       Align = alBottom
       BevelOuter = bvNone
@@ -196,5 +276,38 @@ object formTributario: TformTributario
     object dxMemProdutosCODPRODUTO: TIntegerField
       FieldName = 'CODPRODUTO'
     end
+  end
+  object cdsTributarioReforma: TClientDataSet
+    Aggregates = <>
+    FetchOnDemand = False
+    Params = <
+      item
+        DataType = ftInteger
+        Precision = 4
+        Name = 'CODPRODUTO'
+        ParamType = ptInput
+      end
+      item
+        DataType = ftFixedChar
+        Precision = 3
+        Name = 'CST_IBSCBS'
+        ParamType = ptInput
+      end
+      item
+        DataType = ftFixedChar
+        Precision = 6
+        Name = 'CCLASSTRIB'
+        ParamType = ptInput
+      end
+      item
+        DataType = ftFixedChar
+        Precision = 2
+        Name = 'CATIVSN'
+        ParamType = ptInput
+      end>
+    ProviderName = 'pmTributarioReforma'
+    RemoteServer = formPrincipal.SocketConnection
+    Left = 240
+    Top = 64
   end
 end

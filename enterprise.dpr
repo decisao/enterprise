@@ -66,6 +66,8 @@ uses
   impressoras in 'impressora\impressoras.pas' {formImpressoras},
   natuoper in 'natureza\natuoper.pas' {formNatuoper},
   ncm in 'ncm\ncm.pas' {formNCM},
+  classtrib in 'classtrib\classtrib.pas' {formClassTrib},
+  NFe_ReformaTrib in 'nfe\NFe_ReformaTrib.pas',
   NFe_gerar in 'nfe\NFe_gerar.pas' {formNFeGerar},
   NFe_cancelar in 'nfe\NFe_cancelar.pas' {formNFeCancelar},
   orcamentos in 'orcamento\orcamentos.pas' {formOrcamentos},

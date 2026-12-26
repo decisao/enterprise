@@ -74,7 +74,7 @@ var
 
 implementation
 
-uses principal, funcoes;
+uses principal, funcoes, NFe_ReformaTrib;
 
 {$R *.dfm}
 
@@ -101,13 +101,21 @@ var
   outroestado,
   consumidorfinal,
   sub,
-  comie: boolean;
+  comie,
+  ehDevolucao: boolean;
+  EmpReforma: TReformaEmpresa;
+  ItemReforma: TReformaItemResolvido;
+  TotaisReforma: TReformaTotais;
+  erroReforma: string;
+  vProdItem, vOutroItem, vFreteItem, vBaseReforma, vNotaTrad, vNFTotVal: currency;
 begin
   outroestado := false;
   sub := false;
   consumidorfinal := false;
   icmsdest:='0';
   comie:=false;
+  ehDevolucao := false;
+  ZerarTotaisReforma(TotaisReforma);
 
   { inicio da geracao }
   Label1.Caption := Label1.Caption + ' [ok]';
@@ -122,9 +130,34 @@ begin
   except
   end;
 
-  { pego o n�mero da nota }
+  { conecto e carrego dados antes de consumir numeracao de NFe }
   if not formPrincipal.SocketConnection.Connected then
     formPrincipal.SocketConnection.Open;
+
+  { dados do corpo nota }
+  cdsNota.Close;
+  cdsNota.Params[0].AsInteger := codMovimento;
+  cdsNota.Open;
+
+  { dados dos itens da nota }
+  cdsItens.Close;
+  cdsItens.Params[0].AsInteger := codMovimento;
+  cdsItens.Open;
+
+  { parametros e validacao previa da Reforma Tributaria (antes de obter numero) }
+  CFOP := funcoes.LimpaNumStr(cdsNota.FieldByName('NOTA_CODNATUOPER').AsString);
+  ehDevolucao := (CFOP='5202') or (CFOP='5411') or (CFOP='6202') or
+                 (CFOP='1411') or (CFOP='6411') or (CFOP='1202');
+  EmpReforma := CarregarReformaEmpresa(cdsNota);
+  erroReforma := ValidarReformaAntesEnvio(EmpReforma, cdsItens, ehDevolucao);
+  if erroReforma <> '' then
+   begin
+     cxButton1.Enabled := True;
+     formPrincipal.MsgError('Validacao da Reforma Tributaria:' + #13#10#13#10 + erroReforma, 'NFe');
+     exit;
+   end;
+
+  { pego o numero da nota }
   nf_numero := formPrincipal.SocketConnection.AppServer.GetID('NOTAFISCAL');
   if nf_numero > 0 then
    begin
@@ -139,11 +172,6 @@ begin
      exit;
    end;
 
-  { dados do corpo nota }
-  cdsNota.Close;
-  cdsNota.Params[0].AsInteger := codMovimento;
-  cdsNota.Open;
-
   { tipo }
   if cdsNota.FieldByName('ES').AsInteger = 1 then
     tipo := '0'
@@ -155,13 +183,8 @@ begin
   email_copia   := trim(formPrincipal.cdsPerfil.FieldByName('EMP_EMAIL').AsString);
   empresa_nome  := trim(cdsNota.FieldByName('EMPRESA_NOME').AsString);
 
-  { simples }
-  simples := (trim(cdsNota.FieldByName('SIMPLES').AsString) = 'S');
-
-  { dados dos itens da nota }
-  cdsItens.Close;
-  cdsItens.Params[0].AsInteger := codMovimento;
-  cdsItens.Open;
+  { simples (CRT 1, 2 ou 4) }
+  simples := (EmpReforma.CRT in [1, 2, 4]);
 
   desconto := 0;
   devicms1 := 0;
@@ -226,12 +249,20 @@ begin
         end;
      end;
 
-    if consumidorfinal then
+    if ehDevolucao then
+      writeln(arquivo, 'indPres=0')
+    else if consumidorfinal then
      begin
        if cxPresencial.Checked then
          writeln(arquivo, 'indPres=1')
        else
          writeln(arquivo, 'indPres=2');
+     end else
+     begin
+       if cxPresencial.Checked then
+         writeln(arquivo, 'indPres=1')
+       else
+         writeln(arquivo, 'indPres=9');
      end;
 
     writeln(arquivo, 'NaturezaOperacao=' + cdsNota.fieldByName('NATUREZAOPERACAO').AsString);
@@ -310,10 +341,7 @@ begin
     writeln(arquivo, 'CNAE=' + cdsNota.FieldByName('EMPRESA_CNAE').AsString);
     writeln(arquivo, 'PaisCod=1058');
     writeln(arquivo, 'Pais=BRASIL');
-    if simples {and (tipo = '1')} then
-     begin
-       writeln(arquivo, 'CRT=1');
-     end;
+    ReformaEscreverEmitenteINI(arquivo, EmpReforma);
 
     { cliente }
     writeln(arquivo, '[Destinatario]');
@@ -457,40 +485,49 @@ begin
           writeln(arquivo, 'EAN=' + cdsItens.FieldByName('BARRA').AsString);
           writeln(arquivo, 'cEANTrib=' + cdsItens.FieldByName('BARRA').AsString);
           if cdsItens.FieldByName('NCM').AsInteger > 0 then
-            writeln(arquivo, 'NCM=' + cdsItens.FieldByName('NCM').AsString)
-          else if cdsItens.FieldByName('NCM').AsInteger = 0 then
+            writeln(arquivo, 'NCM=' + Format('%.8d', [cdsItens.FieldByName('NCM').AsInteger]))
+          else
             writeln(arquivo, 'NCM=00000000');
           writeln(arquivo, 'Descricao=' + cdsItens.FieldByName('DESCRICAO2').AsString);
           writeln(arquivo, 'Unidade=' + cdsItens.FieldByName('UNIDADE').AsString);
           writeln(arquivo, 'Quantidade=' + FloatToStrF(cdsItens.FieldByName('QUANTIDADE').AsCurrency, ffFixed, 18, 2));
           if not ckDesconto.Checked then
            begin
+             vProdItem := cdsItens.FieldByName('VALOR_PAGO').AsCurrency;
              writeln(arquivo, 'ValorUnitario=' + FloatToStrF(cdsItens.FieldByName('VALOR_ITEM').AsCurrency, ffFixed, 18, 2));
-             writeln(arquivo, 'ValorTotal=' + FloatToStrF(cdsItens.FieldByName('VALOR_PAGO').AsCurrency, ffFixed, 18, 2));
+             writeln(arquivo, 'ValorTotal=' + FloatToStrF(vProdItem, ffFixed, 18, 2));
              descontoun := 0;
            end else
            begin
+             vProdItem := cdsItens.FieldByName('VALOR_VENDA').AsCurrency *
+                cdsItens.FieldByName('QUANTIDADE').AsCurrency;
              writeln(arquivo, 'ValorUnitario=' + FloatToStrF(cdsItens.FieldByName('VALOR_VENDA').AsCurrency, ffFixed, 18, 2));
-             writeln(arquivo, 'ValorTotal=' + FloatToStrF(cdsItens.FieldByName('VALOR_VENDA').AsCurrency *
-                cdsItens.FieldByName('QUANTIDADE').AsCurrency, ffFixed, 18, 2));
+             writeln(arquivo, 'ValorTotal=' + FloatToStrF(vProdItem, ffFixed, 18, 2));
              desconto := desconto + cdsItens.FieldByName('DESCONTO').AsCurrency;
              descontoun := cdsItens.FieldByName('DESCONTO').AsCurrency;
              writeln(arquivo, 'ValorDesconto=' + FloatToStrF(descontoun, ffFixed, 18, 2));
            end;
+          vOutroItem := 0;
+          vFreteItem := 0;
           if ckAcrescimo.Checked then
            begin
              if (i = 1) then
               begin
-                writeln(arquivo, 'vOutro=' + FloatToStrF(rateio+rateio_resto, ffFixed, 18, 2));
-                writeln(arquivo, 'vFrete=' + FloatToStrF(rateiofrete+rateiofrete_resto, ffFixed, 18, 2))
+                vOutroItem := rateio + rateio_resto;
+                vFreteItem := rateiofrete + rateiofrete_resto;
               end else
               begin
-                writeln(arquivo, 'vOutro=' + FloatToStrF(rateio, ffFixed, 18, 2));
-                writeln(arquivo, 'vFrete=' + FloatToStrF(rateiofrete, ffFixed, 18, 2));
+                vOutroItem := rateio;
+                vFreteItem := rateiofrete;
               end;
+             writeln(arquivo, 'vOutro=' + FloatToStrF(vOutroItem, ffFixed, 18, 2));
+             writeln(arquivo, 'vFrete=' + FloatToStrF(vFreteItem, ffFixed, 18, 2));
            end;
 
           writeln(arquivo, 'indTot=1');
+          ItemReforma := ResolverReformaItem(EmpReforma, cdsItens, ehDevolucao);
+          if DeveInformarReforma(EmpReforma) and ExigeCAtivSN(EmpReforma) then
+            writeln(arquivo, INI_KEY_CATIV_SN + '=' + ItemReforma.cAtivSN);
           writeln(arquivo, Format('[ICMS%.3d]', [i]));
           if simples and (tipo = '1') then
            begin
@@ -544,6 +581,13 @@ begin
                  end;
               end;
 
+           end;
+
+          { Reforma Tributaria 2027 (IBS/CBS por item - NT 2025.002 + NT 2026.005) }
+          if DeveInformarReforma(EmpReforma) then
+           begin
+             vBaseReforma := vProdItem - descontoun + vOutroItem + vFreteItem;
+             ReformaEscreverItemINI(arquivo, i, EmpReforma, ItemReforma, vBaseReforma, TotaisReforma);
            end;
 
 
@@ -617,11 +661,21 @@ begin
      begin
        writeln(arquivo, 'ValorOutrasDespesas=' + FloatToStrF(edtAcrescimo.Value, ffFixed, 18, 2));
        writeln(arquivo, 'ValorFrete=' + FloatToStrF(edtFrete.Value, ffFixed, 18, 2));
-       writeln(arquivo, 'ValorNota=' + FloatToStrF(cdsNota.FieldByName('NOTA_VALOR_TOTAL').AsCurrency + edtAcrescimo.Value + edtFrete.Value, ffFixed, 18, 2));
+       vNotaTrad := cdsNota.FieldByName('NOTA_VALOR_TOTAL').AsCurrency + edtAcrescimo.Value + edtFrete.Value;
      end else
      begin
-       writeln(arquivo, 'ValorNota=' + FloatToStrF(cdsNota.FieldByName('NOTA_VALOR_TOTAL').AsCurrency, ffFixed, 18, 2));
+       vNotaTrad := cdsNota.FieldByName('NOTA_VALOR_TOTAL').AsCurrency;
      end;
+    writeln(arquivo, 'ValorNota=' + FloatToStrF(vNotaTrad, ffFixed, 18, 2));
+
+    if DeveInformarReforma(EmpReforma) and TotaisReforma.TemItensIBSCBS then
+     begin
+       vNFTotVal := ReformaCalcularVNFTot(vNotaTrad, EmpReforma, TotaisReforma);
+       writeln(arquivo, INI_KEY_VNFTOT + '=' + FloatToStrF(vNFTotVal, ffFixed, 18, 2));
+     end;
+
+    { totalizadores da Reforma Tributaria (IBSCBSTot / gIBS / gCBS / gTribSNTot) }
+    ReformaEscreverTotaisINI(arquivo, EmpReforma, TotaisReforma);
 
 
     if cdsNota.FieldByName('EMPRESA_ESTADO').AsString = cdsNota.FieldByName('CLI_ESTADO').AsString then

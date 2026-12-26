@@ -77,7 +77,7 @@ begin
   Application.ProcessMessages;
 
   { nota fiscal eletronica }
-  AssignFile(arquivo, 'C:\ACBrNFeMonitor\ENTNFE.TXT');
+  AssignFile(arquivo, 'C:\ACBrMonitorPLUS\ENT.TXT');
   ReWrite(arquivo);
   try
     motivo := 'Emissao incorreta de NFe';
@@ -102,7 +102,7 @@ begin
        { encerro o arquivo }
        CloseFile(arquivo);
        try
-         DeleteFile('C:\ACBrNFeMonitor\ENTNFE.TXT');
+         DeleteFile('C:\ACBrMonitorPLUS\ENT.TXT');
        except
        end;
 
@@ -144,19 +144,19 @@ begin
    end;
 
   { retorno }
-  if FileExists('C:\ACBrNFeMonitor\sainfe.txt') then
+  if FileExists('C:\ACBrMonitorPLUS\SAI.TXT') then
    begin
      tmrRetorno.Enabled := False;
 
      { analise do retorno }
-     RetornoIni := TIniFile.Create('C:\ACBrNFeMonitor\sainfe.txt');
+     RetornoIni := TIniFile.Create('C:\ACBrMonitorPLUS\SAI.TXT');
      secao := 'CANCELAMENTO';
-     motivo := RetornoIni.ReadString(secao, 'XMotivo', 'Consulte o LOG do ACBrNFeMonitor');
+     motivo := RetornoIni.ReadString(secao, 'XMotivo', 'Consulte o LOG do ACBrMonitorPLUS');
      RetornoIni.Free;
 
      { carrego o retorno }
-//     Memo1.Lines.LoadFromFile('C:\ACBrNFeMonitor\sainfe.txt');
-     DeleteFile('C:\ACBrNFeMonitor\sainfe.txt');
+//     Memo1.Lines.LoadFromFile('C:\ACBrMonitorPLUS\SAI.TXT');
+     DeleteFile('C:\ACBrMonitorPLUS\SAI.TXT');
 //     retorno := Memo1.Text;
 
      { erro ou sucesso }

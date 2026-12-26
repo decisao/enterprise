@@ -7,7 +7,7 @@ uses
   Dialogs, cxLookAndFeelPainters, cxTextEdit, cxControls, cxContainer,
   cxEdit, cxMaskEdit, cxDropDownEdit, StdCtrls, cxButtons, ExtCtrls,
   cxLookupEdit, cxDBLookupEdit, cxDBLookupComboBox, cxGraphics, Menus, GIFImg,
-  cxCurrencyEdit, DB, DBClient, dxmdaset, cxLookAndFeels, dxSkinsCore,
+  cxCurrencyEdit, cxCheckBox, DB, DBClient, dxmdaset, cxLookAndFeels, dxSkinsCore,
   dxSkinOffice2007Blue, dxSkinOffice2007Silver, dxSkinBlack, dxSkinBlue,
   dxSkinCaramel, dxSkinCoffee, dxSkinDarkRoom, dxSkinDarkSide, dxSkinFoggy,
   dxSkinGlassOceans, dxSkiniMaginary, dxSkinLilian, dxSkinLiquidSky,
@@ -33,7 +33,17 @@ type
     dxMemProdutos: TdxMemData;
     dxMemProdutosCODPRODUTO: TIntegerField;
     edtSitTribu: TcxComboBox;
+    chkAtualizarICMS: TcxCheckBox;
+    chkAtualizarReforma: TcxCheckBox;
+    lbCSTIBSCBS: TLabel;
+    lbClassTrib: TLabel;
+    lbCAtivSN: TLabel;
+    edtCSTIBSCBS: TcxTextEdit;
+    edtClassTrib: TcxTextEdit;
+    edtCAtivSN: TcxComboBox;
+    cdsTributarioReforma: TClientDataSet;
     procedure edtSenhaEnter(Sender: TObject);
+    procedure lbClassTribClick(Sender: TObject);
     procedure edtSenhaExit(Sender: TObject);
     procedure cxButton2Click(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -52,7 +62,7 @@ var
 
 implementation
 
-uses principal;
+uses principal, classtrib;
 
 {$R *.dfm}
 
@@ -119,13 +129,34 @@ begin
     with dxMemProdutos do
      begin
        first;
+       if chkAtualizarReforma.Checked then
+        begin
+          if (Length(Trim(edtCSTIBSCBS.Text)) <> 3) or
+             (Length(Trim(edtClassTrib.Text)) <> 6) or
+             (Copy(Trim(edtClassTrib.Text), 1, 3) <> Trim(edtCSTIBSCBS.Text)) then
+           begin
+             formPrincipal.MsgError('CST IBS/CBS (3 digitos) deve coincidir com os 3 primeiros digitos do cClassTrib (6 digitos).', 'Validacao');
+             exit;
+           end;
+        end;
        while not eof do
         begin
-          cdsTributario.Params[0].AsInteger := dxMemProdutosCODPRODUTO.AsInteger;
-          cdsTributario.Params[1].AsString := edtSitTribu.Text;
-          cdsTributario.Params[2].AsFloat := edtICMS.Value;
-          cdsTributario.Params[3].AsInteger := formPrincipal.codempresa;
-          cdsTributario.Execute;
+          if chkAtualizarICMS.Checked then
+           begin
+             cdsTributario.Params[0].AsInteger := dxMemProdutosCODPRODUTO.AsInteger;
+             cdsTributario.Params[1].AsString := edtSitTribu.Text;
+             cdsTributario.Params[2].AsFloat := edtICMS.Value;
+             cdsTributario.Params[3].AsInteger := formPrincipal.codempresa;
+             cdsTributario.Execute;
+           end;
+          if chkAtualizarReforma.Checked then
+           begin
+             cdsTributarioReforma.Params[0].AsInteger := dxMemProdutosCODPRODUTO.AsInteger;
+             cdsTributarioReforma.Params[1].AsString := Trim(edtCSTIBSCBS.Text);
+             cdsTributarioReforma.Params[2].AsString := Trim(edtClassTrib.Text);
+             cdsTributarioReforma.Params[3].AsString := Trim(edtCAtivSN.Text);
+             cdsTributarioReforma.Execute;
+           end;
           next;
         end;
      end;
@@ -133,6 +164,29 @@ begin
   except
     raise;
     formPrincipal.MsgError('Erro na atualização.', 'Erro');
+  end;
+end;
+
+procedure TformTributario.lbClassTribClick(Sender: TObject);
+begin
+  try
+    formClassTrib := TformClassTrib.Create(Self);
+    formClassTrib.AutoLoad := True;
+    formClassTrib.Transferir := True;
+    formClassTrib.MultiSelect := False;
+    formClassTrib.Tag := formPrincipal.actClassTrib.Tag;
+    if formClassTrib.ShowModal = mrOk then
+     if formClassTrib.cdsDados.Active then
+      begin
+        edtClassTrib.Text := Trim(formClassTrib.cdsDados.FieldByName('CCLASSTRIB').AsString);
+        edtCSTIBSCBS.Text := Trim(formClassTrib.cdsDados.FieldByName('CST').AsString);
+        chkAtualizarReforma.Checked := True;
+      end;
+  finally
+    try
+      formClassTrib.Release;
+    except
+    end;
   end;
 end;
 

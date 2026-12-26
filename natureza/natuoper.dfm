@@ -157,6 +157,80 @@ inherited formNatuoper: TformNatuoper
           TabOrder = 5
           Width = 258
         end
+        object lbReformaObs: TLabel
+          Left = 8
+          Top = 200
+          Width = 376
+          Height = 13
+          Caption = 
+            'Reforma Tribut'#225'ria (opcional - vazio usa configura'#231#227'o do produto' +
+            ')'
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clGrayText
+          Font.Height = -11
+          Font.Name = 'Verdana'
+          Font.Style = []
+          ParentFont = False
+        end
+        object lbNatCST: TLabel
+          Left = 8
+          Top = 220
+          Width = 76
+          Height = 13
+          Caption = 'CST IBS/CBS'
+          FocusControl = dedNatCST
+        end
+        object lbNatClassTrib: TLabel
+          Left = 104
+          Top = 220
+          Width = 60
+          Height = 13
+          Cursor = crHandPoint
+          Caption = 'cClassTrib'
+          FocusControl = dedNatClassTrib
+          Font.Charset = ANSI_CHARSET
+          Font.Color = clMaroon
+          Font.Height = -11
+          Font.Name = 'Verdana'
+          Font.Style = [fsUnderline]
+          ParentFont = False
+          OnClick = lbNatClassTribClick
+        end
+        object lbNatCAtivSN: TLabel
+          Left = 224
+          Top = 220
+          Width = 148
+          Height = 13
+          Caption = 'Ativ. SN (01/02/03/04/90)'
+          FocusControl = dedNatCAtivSN
+        end
+        object dedNatCST: TcxDBTextEdit
+          Left = 7
+          Top = 236
+          DataBinding.DataField = 'CST_IBSCBS'
+          DataBinding.DataSource = dsrDados
+          Properties.MaxLength = 3
+          TabOrder = 6
+          Width = 82
+        end
+        object dedNatClassTrib: TcxDBTextEdit
+          Left = 103
+          Top = 236
+          DataBinding.DataField = 'CCLASSTRIB'
+          DataBinding.DataSource = dsrDados
+          Properties.MaxLength = 6
+          TabOrder = 7
+          Width = 106
+        end
+        object dedNatCAtivSN: TcxDBTextEdit
+          Left = 223
+          Top = 236
+          DataBinding.DataField = 'CATIVSN'
+          DataBinding.DataSource = dsrDados
+          Properties.MaxLength = 2
+          TabOrder = 8
+          Width = 82
+        end
       end
     end
   end
@@ -264,6 +338,21 @@ inherited formNatuoper: TformNatuoper
       Required = True
       FixedChar = True
       Size = 1
+    end
+    object cdsDadosCST_IBSCBS: TStringField
+      FieldName = 'CST_IBSCBS'
+      FixedChar = True
+      Size = 3
+    end
+    object cdsDadosCCLASSTRIB: TStringField
+      FieldName = 'CCLASSTRIB'
+      FixedChar = True
+      Size = 6
+    end
+    object cdsDadosCATIVSN: TStringField
+      FieldName = 'CATIVSN'
+      FixedChar = True
+      Size = 2
     end
   end
   inherited dsrDados: TDataSource

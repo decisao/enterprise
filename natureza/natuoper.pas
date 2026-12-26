@@ -46,8 +46,19 @@ type
     cdsDadosICMS: TStringField;
     cdsDadosIPI: TStringField;
     cdsDadosSEL: TStringField;
+    cdsDadosCST_IBSCBS: TStringField;
+    cdsDadosCCLASSTRIB: TStringField;
+    cdsDadosCATIVSN: TStringField;
+    lbReformaObs: TLabel;
+    lbNatCST: TLabel;
+    lbNatClassTrib: TLabel;
+    lbNatCAtivSN: TLabel;
+    dedNatCST: TcxDBTextEdit;
+    dedNatClassTrib: TcxDBTextEdit;
+    dedNatCAtivSN: TcxDBTextEdit;
     cxGrid1DBTableView1SEL: TcxGridDBColumn;
     procedure Label4Click(Sender: TObject);
+    procedure lbNatClassTribClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure cdsDadosNewRecord(DataSet: TDataSet); override;
   private
@@ -61,9 +72,35 @@ var
 
 implementation
 
-uses historicopag;
+uses historicopag, principal, classtrib;
 
 {$R *.dfm}
+
+procedure TformNatuoper.lbNatClassTribClick(Sender: TObject);
+begin
+  inherited;
+  try
+    formClassTrib := TformClassTrib.Create(Self);
+    formClassTrib.AutoLoad := True;
+    formClassTrib.Transferir := True;
+    formClassTrib.MultiSelect := False;
+    formClassTrib.Tag := formPrincipal.actClassTrib.Tag;
+    if formClassTrib.ShowModal = mrOk then
+     if formClassTrib.cdsDados.Active then
+      begin
+        Liberar;
+        cdsDados.FieldByName('CCLASSTRIB').AsString :=
+          Trim(formClassTrib.cdsDados.FieldByName('CCLASSTRIB').AsString);
+        cdsDados.FieldByName('CST_IBSCBS').AsString :=
+          Trim(formClassTrib.cdsDados.FieldByName('CST').AsString);
+      end;
+  finally
+    try
+      formClassTrib.Release;
+    except
+    end;
+  end;
+end;
 
 procedure TformNatuoper.Label4Click(Sender: TObject);
 begin
